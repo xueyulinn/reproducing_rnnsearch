@@ -17,11 +17,13 @@ sp = spm.SentencePieceProcessor(model_file=f"{TOKENIZER_PATH} / bpe.model")
 def collate(batch):
     ''' 
     provide padding for batch samples
+    outputs tensor shape (B, T) T is the length of the longest sequence
     '''
+    src_len = [len(x) for x in batch]
     src = [[BOS] + [sp.encode(x["en"])] + [EOS] for x in batch]
     tar = [[BOS] + [sp.encode(x["de"])] + [EOS] for x in batch]
-    return pad_sequence(src, batch_first=True, padding_value=PAD), pad_sequence(tar, batch_first=True,
-                                                                                padding_value=PAD)
+    return src_len, pad_sequence(src, batch_first=True, padding_value=PAD), pad_sequence(tar, batch_first=True,
+                                                                                         padding_value=PAD)
 
 
 def load_data(batch_size=80):
